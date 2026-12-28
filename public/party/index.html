@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Party photos</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f3f6;--card:#fff;--text:#211820;--dim:#6f6070;--line:#e4dae2;--go:#8a2b6b;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#191318;--card:#251c24;--text:#f5eef3;--dim:#b3a3b0;--line:#3b2e39;--go:#a83c84;--bad:#ff8a80}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:28px 18px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;overflow-wrap:anywhere}h2{font-size:20px;margin:32px 0 12px}
+p{margin:0 0 18px;color:var(--dim)}.narrow{max-width:460px}
+label{display:block}input:not([type=file],[type=checkbox]),select{display:block;width:100%;font:inherit;color:inherit;padding:13px;margin:6px 0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.b,button{display:inline-block;font:inherit;font-weight:600;padding:12px 18px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer;text-align:center;text-decoration:none}
+.go{background:var(--go);border-color:var(--go);color:#fff}.wide{display:block;width:100%;padding:17px}
+button:disabled{opacity:.55;cursor:default}.danger{color:var(--bad)}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}input:focus-visible+label.b{outline:3px solid var(--text);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:center;margin:14px 0;color:var(--dim)}.check input{width:20px;height:20px;accent-color:var(--go)}
+progress{width:100%;height:10px;accent-color:var(--go);margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#host{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:20px;margin:0 0 28px;display:flex;gap:24px;flex-wrap:wrap}
+#qr{width:220px;height:220px;border-radius:10px;background:#fff}#host>div{flex:1;min-width:250px}
+#bad{padding:0;list-style:none;color:var(--bad);overflow-wrap:anywhere}.err{color:var(--bad)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#grid button{padding:0;aspect-ratio:1;overflow:hidden;position:relative;font-weight:400;font-size:14px;overflow-wrap:anywhere}
+#grid img{width:100%;height:100%;object-fit:cover;display:block}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#0e0a0d;color:#f5eef3}
+dialog[open]{display:flex;flex-direction:column}
+#view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px}#view>*{max-width:100%;max-height:100%}
+dialog .row{padding:12px 14px calc(12px + env(safe-area-inset-bottom))}dialog button{background:#2b212a;border-color:#4a3a47;color:inherit}#cap{flex:1;min-width:120px;overflow-wrap:anywhere}
+</style></head><body><main>
+
+<section id="home" class="narrow" hidden><h1>Start a party album</h1>
+<p>Guests add photos from any phone, with no app. Everything is deleted when the time is up.</p>
+<form id="cf"><label>Party name<input id="pn" maxlength="60" required></label>
+<label>Delete everything after<select id="ph"><option value="3">3 hours</option><option value="6" selected>6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option><option value="48">48 hours</option></select></label>
+<label>Host password<input id="pw" type="password" autocomplete="current-password" required></label>
+<button class="go wide" id="cb">Create album</button><p id="ce" class="err" role="alert"></p></form></section>
+
+<section id="over" class="narrow" hidden><h1>Album not available</h1><p id="om"></p><button id="retry">Try again</button></section>
+
+<section id="party" hidden><h1 id="name"></h1><p id="time"></p>
+<div id="host" hidden><img id="qr" alt="QR code that opens this album"><div>
+<p>Guests scan this code or open the link. Anyone with it can see and add photos.</p>
+<div class="row"><button id="share" class="go">Share guest link</button><button id="keep">Copy my host link</button></div>
+<p style="margin-top:14px">Keep the host link to yourself. It is the only way back to these controls from another device.</p>
+<div class="row"><button id="all">Download all</button><button id="end" class="danger">End party now</button></div><div id="hm" role="status"></div></div></div>
+<div class="narrow"><label>Your name (optional)<input id="who" maxlength="30" autocomplete="given-name"></label>
+<input type="file" id="f" accept="image/*,video/*" multiple><label class="b go wide" for="f">Add photos and videos</label>
+<label class="check"><input type="checkbox" id="orig">Send full-size originals (uses more data and may include location)</label>
+<div id="sum" role="status"></div><progress id="bar" max="1" value="0" aria-label="Upload progress" hidden></progress>
+<ul id="bad"></ul><button id="again" hidden>Try failed files again</button></div>
+<h2 id="count"></h2><div id="grid"></div></section>
+</main>
+<dialog id="dlg" aria-label="Photo"><div id="view"></div><div class="row"><span id="cap"></span><button id="save">Download</button><button id="del" class="danger">Delete</button><button id="close">Close</button></div></dialog>
+<script src="qr.js"></script><script src="app.js"></script></body></html>

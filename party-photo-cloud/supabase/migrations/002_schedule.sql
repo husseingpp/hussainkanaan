@@ -1,0 +1,6 @@
+-- Run once by hand, after deploying the function, with your own project address and password.
+-- insert into public.party_config (host_password_sha256)
+--   values (encode(extensions.digest('YOUR-HOST-PASSWORD', 'sha256'), 'hex'));
+-- select cron.schedule('party-cleanup', '*/10 * * * *', $$select net.http_post(
+--   url := 'https://YOUR-PROJECT.supabase.co/functions/v1/party',
+--   body := '{"action":"cleanup"}'::jsonb, timeout_milliseconds := 30000)$$);
