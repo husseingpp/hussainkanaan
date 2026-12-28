@@ -21,8 +21,17 @@ function route() {
   code = c || ''; hostKey = h || ''; photos = []; known = -1; isHost = false;
   if (!code) { $('pw').value = store.get('hostPassword'); return screen('home'); }
   if (hostKey) store.set('host_' + code, hostKey); else hostKey = store.get('host_' + code);
-  $('who').value = store.get('who');
+  $('who').value = store.get('who'); who();
   refresh();
+}
+const who = () => { $('opts').textContent = $('who').value.trim() || 'Your name'; };
+$('opts').onclick = () => $('od').showModal();
+$('od').onclose = () => { store.set('who', $('who').value.trim()); who(); };
+// In-page replacement for confirm(). Resolves true only when the action button is pressed.
+function ask(title, message, action) {
+  $('at').textContent = title; $('am').textContent = message; $('ay').textContent = action;
+  $('ask').returnValue = ''; $('ask').showModal();
+  return new Promise(done => { $('ask').onclose = () => done($('ask').returnValue === 'yes'); });
 }
 async function refresh() {
   clearTimeout(timer);
@@ -38,7 +47,7 @@ async function refresh() {
     clock(); screen('party');
   } catch (e) {
     if (mine !== code) return;
-    if (e.status === 410 || $('party').hidden) { $('om').textContent = e.message; $('retry').hidden = e.status === 410; screen('over'); if (e.status === 410) return; }
+    if (e.status === 410 || $('party').hidden) { $('ot').textContent = e.status === 410 ? 'This party is over' : 'Album not available'; $('om').textContent = e.message; $('retry').hidden = e.status === 410; screen('over'); if (e.status === 410) return; }
   }
   timer = setTimeout(() => document.hidden ? 0 : refresh(), 15000);
 }
@@ -49,7 +58,7 @@ addEventListener('hashchange', () => { $('qr').removeAttribute('src'); route(); 
 $('cf').onsubmit = async e => {
   e.preventDefault(); $('cb').disabled = true; $('ce').textContent = '';
   try {
-    const d = await api('create', { name: $('pn').value, hours: +$('ph').value, password: $('pw').value.trim() });
+    const d = await api('create', { name: $('pn').value, hours: +document.querySelector('[name=ph]:checked').value, password: $('pw').value.trim() });
     store.set('hostPassword', $('pw').value.trim());
     location.hash = d.code + '.' + d.hostKey;
   } catch (err) { $('ce').textContent = err.message; }
@@ -59,37 +68,59 @@ $('cf').onsubmit = async e => {
 // ---------- gallery ----------
 function clock() {
   const m = Math.max(0, Math.round((endsAt - Date.now()) / 60000));
-  $('time').textContent = 'Everything is deleted in ' + (m >= 60 ? Math.floor(m / 60) + ' h ' + m % 60 + ' min' : m + ' min') + '. Save the photos you want to keep.';
+  $('time').textContent = 'Deleted in ' + (m >= 60 ? Math.floor(m / 60) + ' h ' + m % 60 + ' min' : m + ' min');
+  $('time').classList.toggle('soon', m < 30);
 }
 setInterval(() => { if (!$('party').hidden) clock(); }, 30000);
 function draw() {
-  $('count').textContent = photos.length ? photos.length + (photos.length === 1 ? ' photo or video' : ' photos and videos') : 'No photos yet';
+  $('count').textContent = photos.length + (photos.length === 1 ? ' photo' : ' photos');
+  $('empty').hidden = photos.length > 0;
   const old = new Map([...$('grid').children].map(x => [x.dataset.id, x]));
   $('grid').replaceChildren(...photos.map(p => {
     if (old.has(p.id)) return old.get(p.id);
-    const b = document.createElement('button'); b.dataset.id = p.id; b.setAttribute('aria-label', 'Open ' + p.name);
-    if (p.thumb) { const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.src = p.thumb; b.append(i); } else b.textContent = (p.mime.startsWith('video') ? 'Video: ' : '') + p.name;
+    const b = document.createElement('button'), video = p.mime.startsWith('video');
+    b.dataset.id = p.id; b.setAttribute('aria-label', 'Open ' + p.name + (p.guest ? ' from ' + p.guest : ''));
+    if (p.thumb) { const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.src = p.thumb; b.append(i); }
+    else { const s = document.createElement('span'); s.className = 'file'; s.textContent = (video ? 'Video: ' : '') + p.name; b.append(s); }
+    if (p.guest && p.thumb) { const s = document.createElement('span'); s.className = 'by'; s.textContent = p.guest; b.append(s); }
     b.onclick = () => openPhoto(p); return b;
   }));
 }
 let current;
 async function openPhoto(p) {
-  current = p; $('view').textContent = 'Loading'; $('cap').textContent = p.guest ? 'From ' + p.guest : p.name;
-  $('del').hidden = !isHost; $('dlg').showModal();
+  current = p;
+  const at = photos.findIndex(x => x.id === p.id);
+  $('prev').disabled = at < 1; $('next').disabled = at < 0 || at >= photos.length - 1;
+  $('cap').textContent = (p.guest ? 'From ' + p.guest : p.name) + (at >= 0 ? ', ' + (at + 1) + ' of ' + photos.length : '');
+  $('del').hidden = !isHost;
+  // Show the small preview at once, then swap in the full photo.
+  if (p.thumb) { const i = new Image(); i.className = 'pre'; i.alt = ''; i.src = p.thumb; $('view').replaceChildren(i); } else $('view').textContent = 'Loading';
+  if (!$('dlg').open) $('dlg').showModal();
   try {
     const { url } = await api('url', { id: p.id }); if (current !== p) return;
-    const el = document.createElement(p.mime.startsWith('video') ? 'video' : 'img');
+    const video = p.mime.startsWith('video'), el = document.createElement(video ? 'video' : 'img');
+    const swap = () => { if (current === p) $('view').replaceChildren(el); };
     el.onerror = () => { if (current === p) $('view').textContent = 'This browser cannot show this file. You can still download it.'; };
-    if (el.tagName === 'VIDEO') { el.controls = true; el.playsInline = true; el.preload = 'metadata'; } else el.alt = p.name;
-    el.src = url; $('view').replaceChildren(el);
-  } catch (e) { $('view').textContent = e.message; }
+    if (video) { el.controls = true; el.playsInline = true; el.preload = 'metadata'; el.src = url; swap(); } else { el.alt = p.name; el.onload = swap; el.src = url; }
+  } catch (e) { if (current === p) $('view').textContent = e.message; }
 }
+function step(by) { const at = photos.findIndex(x => x.id === (current || {}).id), p = photos[at + by]; if (at >= 0 && p) openPhoto(p); }
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('dlg').onkeydown = e => { if (e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); };
+let touch = null;
+$('view').addEventListener('touchstart', e => { touch = e.touches.length === 1 && e.target.tagName !== 'VIDEO' ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+$('view').addEventListener('touchend', e => {
+  if (!touch || (window.visualViewport && visualViewport.scale > 1.05)) return;
+  const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1]; touch = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+});
 $('close').onclick = () => $('dlg').close();
 $('dlg').onclose = () => { current = null; $('view').replaceChildren(); };
 $('save').onclick = async () => { try { const { url } = await api('url', { id: current.id, download: true }); location.href = url; } catch (e) { $('cap').textContent = e.message; } };
 $('del').onclick = async () => {
-  if (!confirm('Delete this for everyone?')) return;
-  try { await api('delete', { id: current.id }); $('dlg').close(); known = -1; refresh(); } catch (e) { $('cap').textContent = e.message; }
+  const p = current;
+  if (!await ask('Delete this photo?', 'It will be removed for everyone. This cannot be undone.', 'Delete')) return;
+  try { await api('delete', { id: p.id }); $('dlg').close(); known = -1; refresh(); } catch (e) { $('cap').textContent = e.message; }
 };
 
 // ---------- upload ----------
@@ -146,11 +177,13 @@ async function work() {
   }
   busy = false; status(); refresh();
 }
-$('f').onchange = e => { const n = [...e.target.files]; e.target.value = ''; store.set('who', $('who').value); total += n.length; queue.push(...n); work(); };
+$('f').onchange = e => { const n = [...e.target.files]; e.target.value = ''; total += n.length; queue.push(...n); work(); };
 $('again').onclick = () => { queue.push(...failed.filter(x => !x.never).map(x => x.file)); failed = failed.filter(x => x.never); work(); };
 addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
 
 // ---------- host ----------
+$('qrb').onclick = () => { $('qn').textContent = $('name').textContent; $('qx').src = $('qr').src; $('qd').showModal(); };
+$('qc').onclick = () => $('qd').close();
 async function copyText(t, b) { const old = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { prompt('Copy this link:', t); } setTimeout(() => b.textContent = old, 1500); }
 $('share').onclick = async e => {
   const url = pageUrl + '#' + code;
@@ -159,7 +192,7 @@ $('share').onclick = async e => {
 };
 $('keep').onclick = e => copyText(pageUrl + '#' + code + '.' + hostKey, e.target);
 $('end').onclick = async () => {
-  if (!confirm('End the party and permanently delete every photo now? Download them first if you want to keep them.')) return;
+  if (!await ask('End the party now?', 'Every photo is permanently deleted for everyone. Download them first if you want to keep them.', 'End and delete')) return;
   try { await api('end'); refresh(); } catch (e) { $('hm').textContent = e.message; }
 };
 const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
