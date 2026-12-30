@@ -18,5 +18,13 @@
 <div id="plot" tabindex="0" role="img" aria-label="CPU and memory use over the last 24 hours. Use the arrow keys to read values."></div>
 <details><summary>Show as a table</summary><table><thead><tr><th>Hour</th><th>CPU</th><th>Memory</th></tr></thead><tbody id="rows"></tbody></table></details></section>
 </div>
+<section class="card" id="alerts" hidden><h2>Alerts</h2>
+<button id="apush" class="wide go">Turn on alerts on this device</button><button id="atest" class="wide" hidden>Send a test</button>
+<p id="am" role="status"></p>
+<label class="sw">Laptop stops reporting<input type="checkbox" id="a-offline" role="switch"></label>
+<label class="sw">Disk nearly full<input type="checkbox" id="a-disk" role="switch"></label>
+<label class="sw">Internet data running out<input type="checkbox" id="a-data" role="switch"></label>
+<form id="lform"><label class="field" for="limit">Monthly data limit in GB</label>
+<div class="inline"><input id="limit" type="number" inputmode="decimal" min="1" max="100000" step="any" placeholder="Your plan size"><button id="lsave">Save</button></div></form></section>
 </main>
 <script type="module" src="monitor.js"></script></body></html>

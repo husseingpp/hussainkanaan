@@ -72,15 +72,19 @@ export async function finishSso() {
   return { toolId: p.toolId };
 }
 
-// Reads rows from a private table, for example load('monitor_latest?select=data').
-export async function load(query) {
+// Reads or changes a private table, for example load('monitor_latest?select=data').
+export async function load(query, { method = 'GET', body, prefer } = {}) {
   const t = await token();
   if (!t) throw Object.assign(new Error('Signed out.'), { signedOut: true });
   let r;
-  try { r = await fetch(URL_ + '/rest/v1/' + query, { headers: { apikey: KEY, Authorization: 'Bearer ' + t } }); }
+  try {
+    r = await fetch(URL_ + '/rest/v1/' + query, { method, body: body && JSON.stringify(body),
+      headers: { apikey: KEY, Authorization: 'Bearer ' + t, ...(body && { 'Content-Type': 'application/json' }), ...(prefer && { Prefer: prefer }) } });
+  }
   catch { throw Object.assign(new Error('No connection. Check the internet and try again.'), { offline: true }); }
-  if (!r.ok) throw new Error('Could not load the data. Try again.');
-  return r.json();
+  if (!r.ok) throw new Error(method === 'GET' ? 'Could not load the data. Try again.' : 'Could not save. Try again.');
+  const text = await r.text();
+  return text ? JSON.parse(text) : null;
 }
 
 // A valid access token, or null when signed out. Throws when offline and the token needs renewing.

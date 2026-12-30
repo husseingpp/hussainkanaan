@@ -1,5 +1,6 @@
 import { tools } from './tools.js';
 import { user, signIn, signOut, providers, startSso, finishSso } from './auth.js';
+import { turnOff } from './push.js';
 const $ = id => document.getElementById(id);
 const ICONS = {
   photos: '<rect x="7" y="3" width="14" height="14" rx="2.5"/><path d="M17 21H5.5A2.5 2.5 0 0 1 3 18.500V7"/><path d="m7.500 14.500 4-4.500 3 3 2-2 4 4"/>',
@@ -58,7 +59,11 @@ $('lf').onsubmit = async e => {
   } catch (err) { $('le').textContent = err.message; }
   $('lb').disabled = false; $('lb').textContent = 'Sign in';
 };
-$('out').onclick = async () => { $('me').close(); const done = signOut(); draw(); await done; };
+$('out').onclick = async () => {
+  $('out').disabled = true;
+  await turnOff().catch(() => {}); // a signed-out phone should not keep getting private alerts
+  const done = signOut(); $('out').disabled = false; $('me').close(); draw(); await done;
+};
 
 const net = () => { $('offline').hidden = navigator.onLine; };
 addEventListener('online', net); addEventListener('offline', net); net();

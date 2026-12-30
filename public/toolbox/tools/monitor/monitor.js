@@ -1,7 +1,8 @@
 import { requireLogin, load } from '../../auth.js';
+import { setup } from './alerts.js';
 const $ = id => document.getElementById(id);
 const GB = 1024 ** 3, DAY = 864e5, STALE = 3 * 60e3;
-let last = null, points = [], pointsAt = 0;
+let limitGb = null, last = null, points = [], pointsAt = 0;
 
 // Everything from the server goes in as text, never as HTML.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
@@ -21,7 +22,8 @@ const facts = list => list.filter(f => f[1] != null).map(([k, v]) => el('div', '
 
 function draw() {
   if (!last) return;
-  const { data, at } = last, age = Date.now() - at, stale = age > STALE, n = data.net || {};
+  const { data, at } = last, age = Date.now() - at, stale = age > STALE, n = { ...data.net };
+  if (limitGb) n.limit = limitGb * GB;
   $('page').hidden = false; $('page').className = stale ? 'stale' : '';
   $('state').className = stale ? 'state off' : 'state';
   $('st').textContent = stale ? `Not reporting. Last update ${ago(age)}` : `Live. Updated ${ago(age)}`;
@@ -31,7 +33,7 @@ function draw() {
   $('used').hidden = $('usedNote').hidden = n.used == null;
   if (n.used != null) {
     $('used').textContent = size(n.used);
-    $('usedNote').textContent = 'used this month' + (n.limit ? '' : '. No plan limit is set in NetPulse.');
+    $('usedNote').textContent = 'used this month' + (n.limit ? '' : '. Set your data limit under Alerts to see what is left.');
   }
   $('plan').replaceChildren(...(n.limit && n.used != null ? [meter('Plan', Math.min(100, n.used / n.limit * 100),
     n.used < n.limit ? `${size(n.limit - n.used)} left of ${size(n.limit)}` : `${size(n.used - n.limit)} over ${size(n.limit)}`)] : []));
@@ -120,7 +122,9 @@ async function refresh() {
 try {
   await requireLogin('monitor');
 } catch (e) { $('error').textContent = e.message; $('error').hidden = false; }
-await refresh();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../../sw.js').catch(() => {});
+const useLimit = s => { limitGb = s?.data_limit_gb || null; draw(); };
+await Promise.all([refresh(), setup(useLimit).then(useLimit).catch(() => {})]);
 setInterval(() => { if (!document.hidden) refresh(); }, 30e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 addEventListener('resize', chart);
