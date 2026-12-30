@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://vbywhzomcwfowueqehrm.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9eef6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0c1226" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg">
+<title>Toolbox</title><link rel="stylesheet" href="style.css"></head><body>
+<main>
+<header><h1>Toolbox</h1><button id="account">Sign in</button></header>
+<p id="offline" class="note" role="status" hidden>You are offline. Tools will not load until the connection is back.</p>
+<nav id="tiles" aria-label="Tools"></nav>
+<button id="install" class="go wide" hidden>Install on this device</button>
+</main>
+
+<dialog id="login" aria-labelledby="lt"><form id="lf"><h2 id="lt">Sign in</h2>
+<p>Party Box works without it. Your private tools need it.</p>
+<label class="field">Email<input id="email" type="email" autocomplete="username" required></label>
+<label class="field">Password<input id="password" type="password" autocomplete="current-password" required></label>
+<p id="le" class="err" role="alert"></p>
+<div class="row"><button type="button" id="lc">Cancel</button><button class="go" id="lb">Sign in</button></div></form></dialog>
+
+<dialog id="me" aria-labelledby="mt"><h2 id="mt">Signed in</h2><p id="who"></p>
+<div class="row"><button id="mc">Close</button><button id="out" class="danger">Sign out</button></div></dialog>
+<script type="module" src="app.js"></script></body></html>
