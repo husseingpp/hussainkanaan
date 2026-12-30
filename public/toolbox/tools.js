@@ -6,6 +6,6 @@ export const tools = [
     href: 'https://husseingpp.github.io/hussainkanaan/party/' },
   { id: 'monitor', name: 'Monitor', about: 'Laptop, network and data use', icon: 'pulse',
     href: 'tools/monitor/', private: true },
-  { id: 'expenses', name: 'Expenses', about: 'What you spend, month by month', icon: 'wallet',
+  { id: 'expenses', name: 'Money', about: 'Spending, income, accounts and budgets', icon: 'wallet',
     href: 'tools/expenses/', private: true },
 ];

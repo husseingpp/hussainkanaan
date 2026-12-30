@@ -14,9 +14,9 @@ async function busy(button, work) {
   button.disabled = false; draw();
 }
 export async function setup(changed) {
-  [settings] = await load('alert_settings?select=offline,disk,data,data_limit_gb,push_public_key');
+  [settings] = await load('alert_settings?select=offline,disk,data,budget,data_limit_gb,push_public_key');
   if (!settings) return null; // not the owner
-  for (const k of ['offline', 'disk', 'data']) {
+  for (const k of ['offline', 'disk', 'data', 'budget']) {
     $('a-' + k).checked = settings[k];
     $('a-' + k).onchange = async e => {
       try { await change({ [k]: e.target.checked }); say(''); } catch (err) { e.target.checked = !e.target.checked; say(err.message, true); }

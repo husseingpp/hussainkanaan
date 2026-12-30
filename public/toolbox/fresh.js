@@ -3,6 +3,6 @@
 let left = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { left = Date.now(); return; }
-  const typing = document.querySelector('dialog[open]') || document.getElementById('amount')?.value || document.activeElement?.matches('input');
+  const typing = document.querySelector('dialog[open]') || document.activeElement?.matches('input');
   if (left && Date.now() - left > 10 * 60e3 && navigator.onLine && !typing) location.reload();
 });

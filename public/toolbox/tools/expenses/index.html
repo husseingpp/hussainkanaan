@@ -5,18 +5,52 @@
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#e9eef6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0c1226" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="../../manifest.webmanifest"><link rel="icon" href="../../icons/icon.svg">
-<title>Expenses</title><link rel="stylesheet" href="../../style.css"></head><body>
-<main><header><h1>Expenses</h1><a class="b" href="../../">All tools</a></header>
-<form id="xf" class="card" novalidate><h2 id="xt">Add an expense</h2>
-<label class="field" for="amount">Amount</label><div class="money"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0">
-<select id="currency" aria-label="Currency"><option>USD</option><option>LBP</option><option>EUR</option></select></div>
-<fieldset class="cats" id="cats"><legend>Category</legend></fieldset>
+<title>Money</title><link rel="stylesheet" href="../../style.css"></head><body>
+<main class="tabbed"><header><h1>Money</h1><a class="b" href="../../">All tools</a></header>
+<p id="error" class="note" role="alert" hidden></p><p id="told" class="note" role="status" hidden></p>
+<div class="month" id="month"><button id="prev" aria-label="Previous month">‹</button><h2 id="mt" aria-live="polite"></h2><button id="next" aria-label="Next month">›</button></div>
+
+<div id="t-overview">
+<section class="card"><p id="sl">Spent</p><p class="big" id="spent"></p><dl class="facts" id="sums"></dl><p id="rest"></p></section>
+<section class="card" id="catc"><h2>Spending by category</h2><div id="bars"></div></section>
+<section class="card" id="trend" hidden><h2>Last 6 months <small>in USD</small></h2>
+<div class="legend"><span><i class="c1 box"></i>Income</span><span><i class="c2 box"></i>Spending</span></div><div id="plot" class="cols"></div>
+<details><summary>Show as a table</summary><table><thead><tr><th>Month</th><th>Income</th><th>Spending</th></tr></thead><tbody id="rows"></tbody></table></details></section></div>
+
+<div id="t-entries" hidden><section class="card"><div id="list"></div></section></div>
+
+<div id="t-accounts" hidden><section class="card"><p>All accounts</p><p class="big" id="worth"></p><p id="wrest"></p></section>
+<section class="card"><h2>Accounts</h2><p>Tap an account to set how much is in it now.</p><div id="accs"></div><button id="newacc" class="wide">Add an account</button></section></div>
+
+<div id="t-plan" hidden><section class="card"><h2>Monthly budgets <small>in USD</small></h2><p>Leave empty for no budget. You get an alert at 80% and when it is used up.</p><div id="buds"></div></section>
+<section class="card"><h2>Repeating</h2><div id="reps"></div></section>
+<section class="card"><h2>Exchange rates</h2><p>Used for USD totals and budgets.</p><form id="rf" novalidate>
+<label class="field">LBP for 1 USD<input id="lbp" inputmode="decimal" autocomplete="off" placeholder="Not set"></label>
+<label class="field">USD for 1 EUR<input id="eur" inputmode="decimal" autocomplete="off" placeholder="Not set"></label><button class="wide" id="rsave">Save rates</button></form></section>
+<section class="card"><h2>Your data</h2><p>Every entry in one file that opens in Excel.</p><button id="csv" class="wide">Export</button></section></div>
+</main>
+<nav id="dock"><button id="add" class="go wide">Add</button><div id="tabs"></div></nav>
+
+<dialog id="xd" aria-labelledby="xt"><form id="xf" novalidate><h2 id="xt"></h2>
+<fieldset class="seg" id="kinds"><legend class="sr">Type</legend></fieldset>
+<label class="field" for="amount" id="al">Amount</label><div class="money"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0"><span id="cur"></span></div>
+<label class="field"><span id="fl">Account</span><select id="account"></select></label>
+<div id="xfer"><label class="field">To<select id="to"></select></label><label class="field" id="gotl">Amount received<input id="got" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
+<fieldset class="cats" id="cats"><legend>Category</legend></fieldset><label class="field" id="newl" hidden>New category<input id="newcat" maxlength="30" autocomplete="off"></label>
 <div class="two"><label class="field">Note<input id="note" maxlength="200" autocomplete="off" placeholder="Optional"></label><label class="field">Date<input id="date" type="date"></label></div>
-<p id="xm" role="status"></p>
-<button class="go wide" id="save">Add</button>
-<div class="row" id="editing" hidden><button type="button" id="cancel">Cancel</button><button type="button" id="del" class="danger">Delete</button></div></form>
-<div class="month"><button id="prev" aria-label="Previous month">‹</button><h2 id="mt" aria-live="polite"></h2><button id="next" aria-label="Next month">›</button></div>
-<p id="error" class="note" role="alert" hidden></p>
-<section class="card"><div id="totals"></div><div id="bars"></div></section>
-<section class="card" id="listc" hidden><h2>All entries</h2><div id="list"></div></section>
-</main><script type="module" src="expenses.js"></script></body></html>
+<label class="field" id="repl">Repeat<select id="repeat"><option value="">Never</option><option value="week">Every week</option><option value="month">Every month</option><option value="year">Every year</option></select></label>
+<p id="xm" class="err" role="alert"></p><div class="row"><button type="button" id="cancel">Cancel</button><button class="go" id="save"></button></div>
+<button type="button" id="del" class="danger wide">Delete</button></form></dialog>
+
+<dialog id="ad" aria-labelledby="at"><form id="af" novalidate><h2 id="at"></h2>
+<label class="field">Name<input id="aname" maxlength="40" autocomplete="off" placeholder="Bank, wallet, card"></label>
+<label class="field" id="acl">Currency<select id="acur"><option>USD</option><option>LBP</option><option>EUR</option></select></label>
+<label class="field">In it now<input id="abal" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+<p id="am" class="err" role="alert"></p><div class="row"><button type="button" id="acancel">Cancel</button><button class="go" id="asave">Save</button></div>
+<button type="button" id="ahide" class="wide"></button></form></dialog>
+
+<dialog id="rd" aria-labelledby="rt"><form id="rform" novalidate><h2 id="rt"></h2><p id="rinfo"></p>
+<label class="field"><span id="rl"></span><input id="ramount" inputmode="decimal" autocomplete="off"></label>
+<p id="rm" class="err" role="alert"></p><div class="row"><button type="button" id="rcancel">Cancel</button><button class="go" id="rsv">Save</button></div>
+<button type="button" id="rstop" class="danger wide">Stop repeating</button></form></dialog>
+<script type="module" src="expenses.js"></script></body></html>

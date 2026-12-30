@@ -84,7 +84,7 @@ export async function load(query, { method = 'GET', body, prefer } = {}) {
       headers: { apikey: KEY, Authorization: 'Bearer ' + t, ...(body && { 'Content-Type': 'application/json' }), ...(prefer && { Prefer: prefer }) } });
   }
   catch { throw Object.assign(new Error('No connection. Check the internet and try again.'), { offline: true }); }
-  if (!r.ok) throw new Error(method === 'GET' ? 'Could not load the data. Try again.' : 'Could not save. Try again.');
+  if (!r.ok) throw Object.assign(new Error(method === 'GET' ? 'Could not load the data. Try again.' : 'Could not save. Try again.'), { status: r.status });
   const text = await r.text();
   return text ? JSON.parse(text) : null;
 }
