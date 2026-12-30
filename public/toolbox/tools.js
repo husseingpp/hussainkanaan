@@ -8,4 +8,6 @@ export const tools = [
     href: 'tools/monitor/', private: true },
   { id: 'expenses', name: 'Money', about: 'Spending, income, accounts and budgets', icon: 'wallet',
     href: 'tools/expenses/', private: true },
+  { id: 'kitchen', name: 'Kitchen', about: 'What to cook and the shared shopping list', icon: 'pot',
+    href: '../kitchen/', private: true },
 ];

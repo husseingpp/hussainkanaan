@@ -18,7 +18,7 @@ button:active,.tile:active{transform:scale(.98)}button:disabled{opacity:.55;curs
 .tile b{display:block;font:750 20px/1.2 var(--round)}.tile small{display:block;margin-top:4px;font-size:15px;line-height:1.35;color:var(--dim)}
 .tile svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .ic{display:grid;place-items:center;width:56px;height:56px;border-radius:17px;background:#3b4fa8;color:#fff}
-.party .ic{background:var(--sun);color:#101a33}.monitor .ic{background:#14776b}.expenses .ic{background:#8a3b7a}
+.party .ic{background:var(--sun);color:#101a33}.monitor .ic{background:#14776b}.expenses .ic{background:#8a3b7a}.kitchen .ic{background:#b23a26}
 .lock{position:absolute;top:18px;right:18px;color:var(--dim)}.lock svg{width:20px;height:20px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 

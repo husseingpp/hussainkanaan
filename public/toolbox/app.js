@@ -7,6 +7,7 @@ const ICONS = {
   photos: '<rect x="7" y="3" width="14" height="14" rx="2.5"/><path d="M17 21H5.5A2.5 2.5 0 0 1 3 18.500V7"/><path d="m7.500 14.500 4-4.500 3 3 2-2 4 4"/>',
   pulse: '<path d="M2 12h4.500l3-8 5 16 3-8H22"/>',
   wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16.500 14h.01"/>',
+  pot: '<path d="M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M2 10h20M9 6.500h6M12 6.500V4"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/>',
 };
 const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -84,7 +85,8 @@ try {
   if (done) {
     draw();
     const t = tools.find(x => x.id === done.toolId);
-    if (t) location.replace(t.href);
+    if (done.back) location.replace(done.back);
+    else if (t) location.replace(t.href);
   }
 } catch (e) { ask(null, e.message); }
 const back = location.hash.match(/^#login=([\w-]+)$/);

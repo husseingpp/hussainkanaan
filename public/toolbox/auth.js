@@ -51,12 +51,14 @@ export async function providers() {
   return ['google', 'github'].filter(p => on[p]);
 }
 
-export async function startSso(provider, toolId) {
+// back: the page to return to, for an app outside this folder (Kitchen). Its address must be allowed in Supabase;
+// if it is not, Supabase returns to Toolbox, which passes the person on.
+export async function startSso(provider, toolId, back) {
   const verifier = b64(crypto.getRandomValues(new Uint8Array(48)));
   const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-  localStorage.setItem(PENDING, JSON.stringify({ verifier, toolId: toolId || '' }));
+  localStorage.setItem(PENDING, JSON.stringify({ verifier, toolId: toolId || '', back: back || '' }));
   location.href = URL_ + '/auth/v1/authorize?' + new URLSearchParams({ provider,
-    redirect_to: new URL('./', import.meta.url).href, code_challenge: challenge, code_challenge_method: 's256' });
+    redirect_to: back || new URL('./', import.meta.url).href, code_challenge: challenge, code_challenge_method: 's256' });
 }
 
 // On return from the provider. Gives null when this is a normal visit, else { toolId } or throws.
@@ -71,7 +73,7 @@ export async function finishSso() {
   if (error) throw new Error(/signups? not allowed/i.test(error) ? 'This account is not allowed to use Toolbox.' : 'Sign in did not finish: ' + error);
   if (!p?.verifier) throw new Error('Sign in did not finish. Try again.');
   save(await call('token?grant_type=pkce', { auth_code: code, code_verifier: p.verifier }));
-  return { toolId: p.toolId };
+  return { toolId: p.toolId, back: p.back && new URL(p.back).origin === location.origin ? p.back : '' };
 }
 
 // Reads or changes a private table, for example load('monitor_latest?select=data').

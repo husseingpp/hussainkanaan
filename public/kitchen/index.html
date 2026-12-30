@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://vbywhzomcwfowueqehrm.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#1f6b41">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg">
+<title>مطبخي</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1 data-t="app"></h1><button id="lang"></button><button id="gear" hidden data-l="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></header>
+<main>
+<p id="told" class="note" role="status" hidden></p>
+<section id="welcome" hidden><img src="icons/icon.svg" alt="" width="112" height="112"><h2 data-t="hello"></h2><p data-t="helloText"></p><button id="google" class="go wide" data-t="google"></button></section>
+<section id="denied" hidden><h2 data-t="noAccess"></h2><p data-t="noAccessText"></p><p id="mail" dir="ltr"></p><button id="retry" class="go wide" data-t="retry"></button><button id="leave" class="wide" data-t="signOut"></button></section>
+<div id="app" hidden>
+<button id="install" class="wide" data-t="install" hidden></button>
+<div id="t-eat"><div class="seg" id="meals"></div><div class="chips" id="filters"></div><div id="now"></div><div id="picks"></div>
+<button id="more" class="go wide" data-t="others"></button><div class="two"><button id="all" data-t="all"></button><button id="newdish" data-t="addDish"></button></div></div>
+<div id="t-week" hidden><button id="fill" class="go wide" data-t="fill"></button><button id="weekshop" class="wide" data-t="weekShop"></button><div id="days"></div></div>
+<div id="t-list" hidden><form id="addf" autocomplete="off"><input id="what" list="known" maxlength="60" data-p="addItem"><button class="go" data-t="add"></button></form><datalist id="known"></datalist>
+<div id="usual"></div><div id="rows"></div><button id="clear" class="go wide" data-t="clear"></button><button id="share" class="wide" data-t="share"></button></div>
+</div></main>
+<nav id="tabs" hidden></nav>
+<dialog id="d"><div id="dc"></div></dialog>
+<script type="module" src="app.js"></script></body></html>
