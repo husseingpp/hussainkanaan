@@ -7,6 +7,16 @@
 <link rel="manifest" href="../../manifest.webmanifest"><link rel="icon" href="../../icons/icon.svg">
 <title>Monitor</title><link rel="stylesheet" href="../../style.css"></head><body>
 <main><header><h1>Monitor</h1><a class="b" href="../../">All tools</a></header>
-<div id="page" hidden><h2>Not connected yet</h2><p>Your laptop and network status will show here once NetPulse starts sending it.</p></div>
-<p id="error" class="err" role="alert"></p></main>
+<p id="error" class="note" role="alert" hidden></p>
+<div id="empty" hidden><h2 id="et"></h2><p id="em"></p></div>
+<div id="page" hidden>
+<p id="state" class="state" role="status"><span class="dot"></span><span id="st"></span></p>
+<section class="card" id="net"><h2>Internet <small id="op"></small></h2><p class="big" id="used"></p><p id="usedNote"></p><div id="plan"></div><dl class="facts" id="nf"></dl></section>
+<div id="devices"></div>
+<section class="card" id="hist" hidden><h2>Last 24 hours <small id="hn"></small></h2>
+<div class="legend"><span><i class="c1"></i>CPU</span><span><i class="c2"></i>Memory</span></div>
+<div id="plot" tabindex="0" role="img" aria-label="CPU and memory use over the last 24 hours. Use the arrow keys to read values."></div>
+<details><summary>Show as a table</summary><table><thead><tr><th>Hour</th><th>CPU</th><th>Memory</th></tr></thead><tbody id="rows"></tbody></table></details></section>
+</div>
+</main>
 <script type="module" src="monitor.js"></script></body></html>

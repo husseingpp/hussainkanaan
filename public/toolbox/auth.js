@@ -38,6 +38,51 @@ export async function signOut() {
   if (s) await call('logout?scope=local', {}, s.access).catch(() => {});
 }
 
+// ---------- sign in with Google or GitHub ----------
+const PENDING = 'toolbox.sso';
+const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+
+// Which of them are switched on in Supabase.
+export async function providers() {
+  const r = await fetch(URL_ + '/auth/v1/settings', { headers: { apikey: KEY } });
+  const on = r.ok ? (await r.json()).external : {};
+  return ['google', 'github'].filter(p => on[p]);
+}
+
+export async function startSso(provider, toolId) {
+  const verifier = b64(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  localStorage.setItem(PENDING, JSON.stringify({ verifier, toolId: toolId || '' }));
+  location.href = URL_ + '/auth/v1/authorize?' + new URLSearchParams({ provider,
+    redirect_to: new URL('./', import.meta.url).href, code_challenge: challenge, code_challenge_method: 's256' });
+}
+
+// On return from the provider. Gives null when this is a normal visit, else { toolId } or throws.
+export async function finishSso() {
+  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+  const code = q.get('code'), error = q.get('error_description') || h.get('error_description') || q.get('error') || h.get('error');
+  if (!code && !error) return null;
+  history.replaceState(null, '', location.pathname);
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(PENDING)); } catch { /* treated as missing */ }
+  localStorage.removeItem(PENDING);
+  if (error) throw new Error(/signups? not allowed/i.test(error) ? 'This account is not allowed to use Toolbox.' : 'Sign in did not finish: ' + error);
+  if (!p?.verifier) throw new Error('Sign in did not finish. Try again.');
+  save(await call('token?grant_type=pkce', { auth_code: code, code_verifier: p.verifier }));
+  return { toolId: p.toolId };
+}
+
+// Reads rows from a private table, for example load('monitor_latest?select=data').
+export async function load(query) {
+  const t = await token();
+  if (!t) throw Object.assign(new Error('Signed out.'), { signedOut: true });
+  let r;
+  try { r = await fetch(URL_ + '/rest/v1/' + query, { headers: { apikey: KEY, Authorization: 'Bearer ' + t } }); }
+  catch { throw Object.assign(new Error('No connection. Check the internet and try again.'), { offline: true }); }
+  if (!r.ok) throw new Error('Could not load the data. Try again.');
+  return r.json();
+}
+
 // A valid access token, or null when signed out. Throws when offline and the token needs renewing.
 // The lock stops two open pages from renewing with the same one-time refresh token.
 export async function token() {

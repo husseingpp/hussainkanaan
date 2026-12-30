@@ -5,5 +5,5 @@ export const tools = [
   { id: 'party', name: 'Party Box', about: 'Shared photo album for a party', icon: 'photos',
     href: 'https://husseingpp.github.io/hussainkanaan/party/' },
   { id: 'monitor', name: 'Monitor', about: 'Laptop, network and data use', icon: 'pulse',
-    href: 'tools/monitor/', private: true, soon: true },
+    href: 'tools/monitor/', private: true },
 ];
