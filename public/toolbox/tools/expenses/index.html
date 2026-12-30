@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://vbywhzomcwfowueqehrm.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9eef6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0c1226" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="../../manifest.webmanifest"><link rel="icon" href="../../icons/icon.svg">
+<title>Expenses</title><link rel="stylesheet" href="../../style.css"></head><body>
+<main><header><h1>Expenses</h1><a class="b" href="../../">All tools</a></header>
+<form id="xf" class="card" novalidate><h2 id="xt">Add an expense</h2>
+<label class="field" for="amount">Amount</label><div class="money"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0">
+<select id="currency" aria-label="Currency"><option>USD</option><option>LBP</option><option>EUR</option></select></div>
+<fieldset class="cats" id="cats"><legend>Category</legend></fieldset>
+<div class="two"><label class="field">Note<input id="note" maxlength="200" autocomplete="off" placeholder="Optional"></label><label class="field">Date<input id="date" type="date"></label></div>
+<p id="xm" role="status"></p>
+<button class="go wide" id="save">Add</button>
+<div class="row" id="editing" hidden><button type="button" id="cancel">Cancel</button><button type="button" id="del" class="danger">Delete</button></div></form>
+<div class="month"><button id="prev" aria-label="Previous month">‹</button><h2 id="mt" aria-live="polite"></h2><button id="next" aria-label="Next month">›</button></div>
+<p id="error" class="note" role="alert" hidden></p>
+<section class="card"><div id="totals"></div><div id="bars"></div></section>
+<section class="card" id="listc" hidden><h2>All entries</h2><div id="list"></div></section>
+</main><script type="module" src="expenses.js"></script></body></html>

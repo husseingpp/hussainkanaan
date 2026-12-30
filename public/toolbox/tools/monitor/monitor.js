@@ -1,5 +1,6 @@
 import { requireLogin, load } from '../../auth.js';
 import { setup } from './alerts.js';
+import '../../fresh.js';
 const $ = id => document.getElementById(id);
 const GB = 1024 ** 3, DAY = 864e5, STALE = 3 * 60e3;
 let limitGb = null, last = null, points = [], pointsAt = 0;

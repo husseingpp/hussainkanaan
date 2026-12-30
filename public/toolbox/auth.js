@@ -35,6 +35,8 @@ export async function signIn(email, password) {
 export async function signOut() {
   const s = read();
   localStorage.removeItem(SLOT);
+  // Saved copies go too. Entries still waiting to be sent stay, so they are not lost.
+  for (const k of Object.keys(localStorage)) if (k.startsWith('toolbox.expenses.month.')) localStorage.removeItem(k);
   if (s) await call('logout?scope=local', {}, s.access).catch(() => {});
 }
 
