@@ -1,9 +1,10 @@
-// The four shared tables, kept on the phone and synced. Changes show at once, wait in a queue, and go out when there is internet.
+// The shared tables, and this person's own pins, kept on the phone and synced. Changes show at once, wait in a queue, and go out when there is internet.
 import { load } from '../toolbox/auth.js';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem('kitchen.' + k)) ?? d; } catch { return d; } };
 const set = (k, v) => localStorage.setItem('kitchen.' + k, JSON.stringify(v));
-const KEYS = { items: ['id'], dishes: ['id'], plan: ['day', 'meal'], list: ['item_id'] };
-export const db = get('data', { items: [], dishes: [], plan: [], list: [] });
+const KEYS = { items: ['id'], dishes: ['id'], plan: ['day', 'meal'], list: ['item_id'], pins: ['dish_id'] };
+export const db = get('data', { items: [], dishes: [], plan: [], list: [], pins: [] });
+db.pins ??= []; // saved by a version that had no pins
 export const wipe = () => { for (const k of ['data', 'queue', 'role']) localStorage.removeItem('kitchen.' + k); };
 export const role = { get: () => get('role', ''), set: v => set('role', v) };
 const match = (t, a, b) => KEYS[t].every(k => a[k] === b[k]);
@@ -27,12 +28,12 @@ async function run(some) {
     const op = q.find(o => o.t === 'items' && !o.gone) || q.find(o => o.t === 'dishes' && !o.gone) || q[0], sent = JSON.stringify(op);
     try {
       if (op.gone) await load(`kitchen_${op.t}?` + KEYS[op.t].map(k => `${k}=eq.${op.row[k]}`).join('&'), { method: 'DELETE' });
-      else await load('kitchen_' + op.t, { method: 'POST', prefer: 'resolution=merge-duplicates', body: op.row });
+      else await load('kitchen_' + op.t, { method: 'POST', prefer: 'resolution=merge-duplicates', body: op.t === 'pins' ? { dish_id: op.row.dish_id } : op.row });
     } catch (e) { if (![400, 409, 422].includes(e.status)) throw e; lost = true; }
     set('queue', queue().filter(o => JSON.stringify(o) !== sent));
   }
   const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-  const want = { list: '', plan: '&day=gte.' + since, ...(!some && { items: '', dishes: '' }) };
+  const want = { list: '', plan: '&day=gte.' + since, ...(!some && { items: '', dishes: '', pins: '' }) };
   const got = await Promise.all(Object.entries(want).map(async ([t, f]) => [t, await load(`kitchen_${t}?select=*${f}`)]));
   for (const [t, rows] of got) db[t] = rows;
   for (const op of queue()) apply(op); // changed while reading

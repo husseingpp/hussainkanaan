@@ -11,7 +11,10 @@ const box = (on, cls, act, ...kids) => { const b = btn(cls + (on ? ' on' : ''), 
 const press = (b, on) => { b.setAttribute('aria-pressed', !!on); return b; };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const plus = n => { const d = new Date(); return iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
-const MEALS = ['breakfast', 'lunch', 'dinner'];
+const MEALS = ['breakfast', 'lunch', 'dinner'], KINDS = [...MEALS, 'mezze', 'sweet'];
+const HEART = '<path d="M12 20.500C5 15.800 3 12.600 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.600-2 6.800-9 11.500z"/>';
+const isPinned = id => db.pins.some(p => p.dish_id === id);
+const pin = d => { const on = isPinned(d.id); (on ? drop : put)('pins', { dish_id: d.id }); tell(t(on ? 'unpinned' : 'pinned', { x: name(d) })); go(true); };
 const item = id => db.items.find(i => i.id === id), dish = id => db.dishes.find(d => d.id === id);
 const planOf = (day, meal) => dish(db.plan.find(p => p.day === day && p.meal === meal)?.dish_id);
 const byName = (a, b) => name(a).localeCompare(name(b), lang);
@@ -65,6 +68,11 @@ function draw() {
   $('now').replaceChildren(...(now ? [btn('card', () => openDish(now.id), el('p', '', t('chosen')), el('h3', '', name(now)), el('p', '', need(now)))] : []));
   $('picks').replaceChildren(...(picks.length ? picks.map(id => card(dish(id))) : [el('p', 'card', t('none'))])); $('more').hidden = !picks.length;
 
+  const mine = db.pins.map(p => dish(p.dish_id)).filter(Boolean).sort(byName);
+  $('mine').replaceChildren(el('h3', 'sec', t('mine')), ...(mine.length ? [] : [el('p', 'hint', t('pinEmpty'))]), el('div', 'chips', ...mine.slice(0, 8).map(d => btn('', () => openDish(d.id), name(d))),
+    ...(mine.length > 8 ? [btn('', () => chooser(t('mine'), () => db.dishes.filter(d => isPinned(d.id)), d => openDish(d.id), { hearts: true }), `${t('seeAll')} (${mine.length})`)] : []),
+    btn('plus', () => chooser(t('pinMore'), () => db.dishes, d => openDish(d.id), { hearts: true, kinds: true, extra: [el('p', '', t('pinHelp'))] }), '+ ' + t('pinMore'))));
+
   $('days').replaceChildren(...[...Array(7).keys()].map(n => {
     const day = plus(n), d = new Date(day + 'T12:00'), title = n < 2 ? t(n ? 'tomorrow' : 'today') : d.toLocaleDateString(lang === 'ar' ? 'ar-LB-u-nu-latn' : 'en', { weekday: 'long', day: 'numeric', month: 'long' });
     return el('div', 'card dayc', el('h3', '', title), ...MEALS.map(m => { const x = planOf(day, m); return btn('slot', () => pickFor(day, m, title), el('small', '', t(m)), el('span', x ? '' : 'no', x ? name(x) : t('choose'))); }));
@@ -97,19 +105,23 @@ function openDish(id) {
   show(() => {
     const d = dish(id); if (!d) return [btn('wide', shut, t('close'))];
     return [el('h2', '', name(d)), el('p', '', [...d.meals.map(m => t(m)), d.quick && t('quick')].filter(Boolean).join(' · ')),
-      btn('go wide', () => { const m = d.meals.includes(meal) ? meal : d.meals[0]; put('plan', { day: plus(0), meal: m, dish_id: id }); tell(t('planned', { x: name(d) })); shut(); go(true); }, t('cook')),
+      // Mezze and sweets alone are not a meal, so they do not replace one in the plan.
+      ...(d.meals.some(m => MEALS.includes(m)) ? [btn('go wide', () => { const m = d.meals.includes(meal) ? meal : MEALS.find(m => d.meals.includes(m)); put('plan', { day: plus(0), meal: m, dish_id: id }); tell(t('planned', { x: name(d) })); shut(); go(true); }, t('cook'))] : []),
+      btn('wide pinb', () => { pin(d); redraw(); }, icon(HEART), t(isPinned(id) ? 'unpin' : 'pin')),
       ...(missing(d).length ? [btn('wide', () => { toList(d.items); shut(); go(true); }, t('addMissing'))] : []),
       el('h3', 'sec', t('ingredients')), el('p', '', t('tapHave')),
       el('div', 'rows', ...d.items.map(item).filter(Boolean).map(i => el('div', 'li', box(i.at_home, 'tick', () => { put('items', { ...i, at_home: !i.at_home }); redraw(); go(true); }, name(i))))),
       el('div', 'two', btn('', () => editDish(d), t('edit')), btn('', shut, t('close')))];
   });
 }
-function chooser(title, list, act, extra = []) {
-  let q = ''; const out = el('div'), fill = () => out.replaceChildren(...list().filter(d => finds(d, q)).sort(byName).map(d => { const b = card(d); b.onclick = () => act(d); return b; }));
-  show(() => { const s = el('input'); s.type = 'search'; s.placeholder = s.ariaLabel = t('search'); s.value = q; s.oninput = () => { q = s.value; fill(); }; fill(); return [el('h2', '', title), ...extra, el('div', 'field', s), out, btn('wide', shut, t('close'))]; });
+function chooser(title, list, act, { extra = [], hearts, kinds } = {}) {
+  let q = '', kind = ''; const out = el('div');
+  const heart = d => { const on = isPinned(d.id), b = press(btn('heart', () => { pin(d); fill(); }, icon(HEART)), on); b.ariaLabel = `${t('pin')}: ${name(d)}`; return b; };
+  const fill = () => out.replaceChildren(...list().filter(d => finds(d, q) && (!kind || d.meals.includes(kind))).sort(byName).map(d => { const b = card(d); b.onclick = () => act(d); return hearts ? el('div', 'pair', b, heart(d)) : b; }));
+  show(() => { const s = el('input'); s.type = 'search'; s.placeholder = s.ariaLabel = t('search'); s.value = q; s.oninput = () => { q = s.value; fill(); }; fill(); return [el('h2', '', title), ...extra, el('div', 'field', s), ...(kinds ? [el('div', 'chips', ...['', ...KINDS].map(k => press(btn('', () => { kind = k; redraw(); }, t(k || 'any')), k === kind)))] : []), out, btn('wide', shut, t('close'))]; });
 }
 const pickFor = (day, m, title) => chooser(`${title}: ${t(m)}`, () => db.dishes.filter(d => d.meals.includes(m) && allowed(d)), d => { put('plan', { day, meal: m, dish_id: d.id }); shut(); go(true); },
-  planOf(day, m) ? [btn('wide', () => openDish(planOf(day, m).id), name(planOf(day, m))), btn('wide danger', () => { drop('plan', { day, meal: m }); shut(); go(true); }, t('remove'))] : []);
+  { hearts: false, extra: planOf(day, m) ? [btn('wide', () => openDish(planOf(day, m).id), name(planOf(day, m))), btn('wide danger', () => { drop('plan', { day, meal: m }); shut(); go(true); }, t('remove'))] : [] });
 function editDish(d) {
   const x = d ? { ...d, meals: [...d.meals], items: [...d.items] } : { id: crypto.randomUUID(), ar: '', en: '', meals: [meal], quick: false, meat: false, items: [] };
   let title = name(x), typed = '', wrong = '';
@@ -119,7 +131,7 @@ function editDish(d) {
     const addIng = () => { const i = food(typed); typed = ''; if (i && !x.items.includes(i.id)) x.items.push(i.id); redraw(); $('di').focus(); };
     g.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addIng(); } };
     return [el('h2', '', t(d ? 'editDish' : 'newDish')), el('label', 'field', t('dishName'), n), el('p', 'field', t('when')),
-      el('div', 'seg', ...MEALS.map(m => press(btn('', () => { x.meals = x.meals.includes(m) ? x.meals.filter(y => y !== m) : [...x.meals, m]; redraw(); }, t(m)), x.meals.includes(m)))),
+      el('div', 'chips', ...KINDS.map(m => press(btn('', () => { x.meals = x.meals.includes(m) ? x.meals.filter(y => y !== m) : [...x.meals, m]; redraw(); }, t(m)), x.meals.includes(m)))),
       box(x.quick, 'check', () => { x.quick = !x.quick; redraw(); }, t('isQuick')), box(x.meat, 'check', () => { x.meat = !x.meat; redraw(); }, t('isMeat')),
       el('p', 'field', t('ingredients')), el('div', 'addrow', g, btn('go', addIng, t('add'))),
       el('div', 'chips', ...x.items.map(item).filter(Boolean).map(i => { const b = btn('', () => { x.items = x.items.filter(y => y !== i.id); redraw(); }, name(i) + ' ✕'); b.ariaLabel = `${t('remove')}: ${name(i)}`; return b; })),
@@ -130,7 +142,7 @@ function editDish(d) {
         // Only a changed name is written, so the other language keeps its own.
         if (v !== name(x)) { const arabic = /[\u0600-\u06ff]/.test(v); if (!d) { x.ar = arabic ? v : ''; x.en = arabic ? '' : v; } else if (lang === 'ar' ? x.ar : !x.en) x.ar = v; else x.en = v; }
         put('dishes', x); shut(); go(true);
-      }, t('save')), btn('wide', shut, t('cancel')), ...(d ? [sure(t('del'), () => { for (const p of db.plan.filter(p => p.dish_id === d.id)) drop('plan', p); drop('dishes', d); shut(); go(true); })] : [])];
+      }, t('save')), btn('wide', shut, t('cancel')), ...(d ? [sure(t('del'), () => { for (const p of db.plan.filter(p => p.dish_id === d.id)) drop('plan', p); if (isPinned(d.id)) drop('pins', { dish_id: d.id }); drop('dishes', d); shut(); go(true); })] : [])];
   });
 }
 function openLine(l, i) {
@@ -164,7 +176,7 @@ function openSettings() {
 // ---------- actions ----------
 $('lang').onclick = () => { setLang(lang === 'ar' ? 'en' : 'ar'); tell(''); draw(); redraw?.(); };
 $('gear').onclick = openSettings; $('more').onclick = () => { suggest(true); draw(); $('meals').scrollIntoView({ block: 'center' }); };
-$('all').onclick = () => chooser(t('all'), () => db.dishes, d => openDish(d.id)); $('newdish').onclick = () => editDish(null);
+$('all').onclick = () => chooser(t('all'), () => db.dishes, d => openDish(d.id), { hearts: true, kinds: true }); $('newdish').onclick = () => editDish(null);
 $('fill').onclick = () => {
   const used = new Set(db.plan.filter(p => p.day >= plus(0) && p.day <= plus(6)).map(p => p.dish_id));
   for (let n = 0; n < 7; n++) { if (planOf(plus(n), 'lunch')) continue; const d = ideas('lunch', used)[0]; if (!d) break; used.add(d.id); put('plan', { day: plus(n), meal: 'lunch', dish_id: d.id }); }

@@ -28,3 +28,6 @@ dialog{border:0;border-radius:26px;padding:22px;width:min(560px,calc(100vw - 20p
 .field{display:block;margin-top:18px;font-weight:650}.field>input,.field>select{margin-top:6px;font-weight:400}.check{width:100%;display:flex;align-items:center;gap:14px;border:0;background:none;padding:6px 0;text-align:start;font-weight:500}
 .err{color:var(--red);font-weight:600}.err:empty{display:none}.addrow{display:flex;gap:10px;margin-top:8px}.person{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.person span{flex:1;min-width:0;overflow-wrap:anywhere}.person small{display:block;color:var(--dim);font-size:16px}
 #install{margin:0 0 14px}.err+.person,.person:first-of-type{margin-top:14px}
+.hint{margin:4px 4px 0}#mine .chips{margin-top:8px}#mine .chips button{font-weight:650;background:var(--card)}#mine .plus{border-style:dashed;border-color:var(--dim);font-weight:500;background:none}
+.pair{display:flex;gap:8px;align-items:stretch;margin-top:12px}.pair .card{flex:1;min-width:0;margin:0}.heart{flex:none;width:64px;display:grid;place-items:center;padding:0;border-radius:24px;border-color:transparent}.heart[aria-pressed=true]{background:var(--card);border-color:transparent;color:var(--red)}.heart[aria-pressed=true] svg{fill:currentColor}
+.pinb{display:flex;align-items:center;justify-content:center;gap:10px}

@@ -1,5 +1,5 @@
 // Network first, saved copy when offline. Also keeps the two files shared with Toolbox.
-const CACHE = 'kitchen-v1';
+const CACHE = 'kitchen-v2';
 const FILES = ['./', 'style.css', 'app.js', 'data.js', 'text.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', '../toolbox/auth.js', '../toolbox/fresh.js'];
 const mine = FILES.map(f => new URL(f, self.registration.scope).href);
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
